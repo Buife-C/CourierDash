@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: ee6a721a9ec11934aade62f2d8bbcb5a
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: dda12f74ff9116a42b23482252b2c482, type: 3}
+  _fileAsset: {instanceID: 0}
+AssetOrigin:
+  serializedVersion: 1
+  productId: 409476
+  packageName: Rock Texture & Material Vol. 04
+  packageVersion: 1.0
+  assetPath: Assets/Rock Texture & Material Vol 04/Rock Vol 04.sbsar
+  uploadId: 1000216
