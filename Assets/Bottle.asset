@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ae82f82e68054019abbbdf420f976ef, type: 3}
   m_Name: Bottle
   m_EditorClassIdentifier: Assembly-CSharp::ThrowableSO
-  displayName: Bottle
+  displayName: Bottles
   projectilePrefab: {fileID: 4789034365902145723, guid: 817d888b709f54cb3bf62f11465b3205, type: 3}
   impactEffect: {fileID: 1566026754792463747, guid: 0d8ff7af83a57446c9d77a39ee6b520c, type: 3}
   throwSound: {fileID: 8300000, guid: 50ee3c9cd660a41e092d54895b3b01c3, type: 3}
@@ -24,7 +24,7 @@ MonoBehaviour:
   upwardAngle: 20
   cooldown: 0.6
   lifetime: 8
-  startingAmmo: 3
+  startingAmmo: 0
   maxAmmo: 5
   noiseRadius: 12
   listenerLayers:

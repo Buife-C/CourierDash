@@ -17,6 +17,8 @@ public class HazardTrigger : MonoBehaviour
     [Header("Data")]
     [SerializeField] private GameEventSO integrity;
     [SerializeField] private float damage = 10f;
+    [Tooltip("If ticked, a player who is in the air when entering (jumping over it) takes no damage.")]
+    [SerializeField] private bool onlyIfGrounded = true;
 
     [Header("Reaction (wire this up in the Inspector)")]
     public UnityEvent onPlayerHit;
@@ -30,7 +32,11 @@ public class HazardTrigger : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         // Only react to the player.
-        if (other.GetComponentInParent<PlayerController>() == null) return;
+        PlayerController player = other.GetComponentInParent<PlayerController>();
+        if (player == null) return;
+
+        // Jumping over the hazard avoids the damage.
+        if (onlyIfGrounded && !player.IsGrounded) return;
 
         if (integrity == null)
         {

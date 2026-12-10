@@ -10,6 +10,9 @@ using UnityEngine.InputSystem;
 /// Every number lives in a ThrowableSO, so it can be tuned (or swapped for a
 /// different throwable) without editing code.
 ///
+/// The spawn point is checked first, so a bottle thrown while standing against a
+/// crate or wall (or while crouched) doesn't appear inside it and shatter instantly.
+///
 /// Put this on the player, next to PlayerController.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
@@ -26,6 +29,10 @@ public class PlayerThrower : MonoBehaviour
     [Header("Spawn")]
     [Tooltip("Optional. An empty child object at chest height where throws start.")]
     [SerializeField] private Transform throwOrigin;
+    [Tooltip("How far in front of the chest the bottle appears.")]
+    [SerializeField] private float spawnForward = 0.5f;
+    [Tooltip("What can block the spawn point (walls, crates...).")]
+    [SerializeField] private LayerMask spawnBlockers = Physics.DefaultRaycastLayers;
 
     [Header("UI (optional)")]
     [SerializeField] private TMP_Text ammoText;
@@ -43,6 +50,7 @@ public class PlayerThrower : MonoBehaviour
             : 0f;
 
     private CharacterController controller;
+    private Collider[] ownColliders;
     private Transform cameraTransform;
     private InputAction throwAction;
     private float nextThrowTime;
@@ -50,6 +58,7 @@ public class PlayerThrower : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        ownColliders = GetComponentsInChildren<Collider>();
         if (Camera.main != null) cameraTransform = Camera.main.transform;
 
         if (throwable == null)
@@ -131,15 +140,18 @@ public class PlayerThrower : MonoBehaviour
         // Face the throw.
         transform.rotation = Quaternion.LookRotation(flat);
 
-        Vector3 origin = throwOrigin != null
-            ? throwOrigin.position
-            : transform.position + Vector3.up * 1.4f + flat * 0.5f;
+        Vector3 origin = GetSafeOrigin(flat);
 
         GameObject thrown = Instantiate(throwable.projectilePrefab, origin, Quaternion.identity);
 
-        // Don't let the throw collide with the thrower.
+        // Don't let the throw collide with the thrower (any of its colliders).
         if (thrown.TryGetComponent(out Collider thrownCollider))
-            Physics.IgnoreCollision(thrownCollider, controller);
+        {
+            foreach (Collider own in ownColliders)
+            {
+                if (own != null) Physics.IgnoreCollision(thrownCollider, own);
+            }
+        }
 
         if (thrown.TryGetComponent(out Rigidbody body))
             body.linearVelocity = direction * throwable.throwSpeed;
@@ -156,6 +168,36 @@ public class PlayerThrower : MonoBehaviour
         nextThrowTime = Time.time + throwable.cooldown;
         UpdateUI();
         onThrow.Invoke();
+    }
+
+    /// <summary>
+    /// Chest height (lower when crouched), a little in front. If a wall or crate is
+    /// in the way, spawn just before it instead of inside it.
+    /// </summary>
+    private Vector3 GetSafeOrigin(Vector3 flat)
+    {
+        if (throwOrigin != null) return throwOrigin.position;
+
+        float chestHeight = Mathf.Min(1.4f, controller.height * 0.85f);   // follows the crouch
+        Vector3 chest = transform.position + Vector3.up * chestHeight;
+        Vector3 wanted = chest + flat * spawnForward;
+
+        if (Physics.Linecast(chest, wanted, out RaycastHit hit, spawnBlockers, QueryTriggerInteraction.Ignore)
+            && !IsOwnCollider(hit.collider))
+        {
+            return hit.point - flat * 0.15f;
+        }
+
+        return wanted;
+    }
+
+    private bool IsOwnCollider(Collider c)
+    {
+        foreach (Collider own in ownColliders)
+        {
+            if (own == c) return true;
+        }
+        return false;
     }
 
     private void UpdateUI()
