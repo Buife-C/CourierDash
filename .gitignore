@@ -22,3 +22,15 @@
 *.apk
 *.aab
 *.unitypackage
+
+# Builds
+*.app/
+*.exe
+*_Data/
+*_BurstDebugInformation_DoNotShip/
+UnityPlayer.dll
+UnityCrashHandler*.exe
+*.zip
+
+# Newer Visual Studio solution files
+*.slnx
